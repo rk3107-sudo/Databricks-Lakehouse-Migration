@@ -5,7 +5,7 @@ Nothing is installed on your PC. You need four free accounts:
 | Account | Used for | Cost |
 |---|---|---|
 | GitHub | code, **Codespaces** (cloud VS Code + terminal), Actions CI | free (personal account) |
-| Azure for Students | Azure SQL Database (legacy system) | free offer database + student credit |
+| Azure free account (30-day trial) | Azure SQL Database (legacy system) | free SQL Database offer – $0 |
 | Databricks Free Edition | lakehouse, notebooks, jobs, SQL warehouse | free |
 | dbt platform – Developer plan | dbt Studio IDE in the browser | free (1 seat) |
 
@@ -15,30 +15,36 @@ Plan ~2–3 evenings for the first full run.
 
 ## 1. Put the code on GitHub
 
-1. github.com → **New repository** → name `sqlserver-to-databricks-migration`, **Public**, no README → Create.
-2. On the empty repo page: **Code → Codespaces → Create codespace on main**. A VS Code opens in the browser.
-3. Drag the downloaded `sqlserver-to-databricks-migration.zip` into the Explorer panel on the left.
-4. In the Codespace terminal:
-   ```bash
-   unzip -q sqlserver-to-databricks-migration.zip -d /tmp/x
-   cp -r /tmp/x/sqlserver-to-databricks-migration/. .
-   rm -rf sqlserver-to-databricks-migration.zip /tmp/x
-   git add . && git commit -m "Initial commit: legacy SQL + Databricks migration" && git push
-   ```
-5. Command palette (`F1`) → **Codespaces: Rebuild Container** – this applies `.devcontainer/` (Python 3.11, Java 17, Azure CLI, Databricks CLI, all pip packages).
-6. Check: `pytest -q` → all green.
+This project lives in the folder `02-sqlserver-to-databricks/` of the portfolio repo (all projects on `main`).
 
-> Codespaces free quota is counted in core-hours. Use the 2-core machine and **stop the Codespace** when you're done (github.com/codespaces → … → Stop).
+1. Open the repo on GitHub → **Code → Codespaces → Create codespace on main**.
+2. Drag `data-engineering-portfolio.zip` into the Explorer panel on the left.
+3. In the Codespace terminal (repo root):
+   ```bash
+   unzip -o -q data-engineering-portfolio.zip -d /tmp/x
+   cp -r /tmp/x/data-engineering-portfolio/. .
+   rm -rf data-engineering-portfolio.zip /tmp/x
+   git add . && git commit -m "Add project 2: SQL Server -> Databricks migration" && git push
+   ```
+4. `F1` → **Codespaces: Rebuild Container** (applies `.devcontainer/` at the repo root).
+5. Check:
+   ```bash
+   cd 02-sqlserver-to-databricks
+   pytest -q
+   ```
+
+> All commands below are run **inside `02-sqlserver-to-databricks/`**. After reopening a terminal: `cd 02-sqlserver-to-databricks`.
+> Use the 2-core machine and **stop the Codespace** when you're done (github.com/codespaces → … → Stop).
 
 ## 2. Azure SQL Database (the "legacy" system)
 
-1. Activate **Azure for Students** with your Hochschule e-mail (azure.microsoft.com/free/students). Use the full offer, not "Starter" – the free SQL offer isn't compatible with Starter.
-2. Portal → **Create a resource → SQL Database**.
-3. On the banner **"Want to try Azure SQL Database for free?" → Apply offer**.
+1. Azure free account (or Azure for Students if eligible).
+2. Portal → **SQL databases → + Create → SQL database** (the full form, not the "Free offer" quick form – that one can't load sample data).
+3. On the banner **"Create a serverless Azure SQL Database … free" → Apply offer**.
 4. Basics
    - Resource group: new `rg-aw-migration`
    - Database name: `adventureworks`
-   - Server: **Create new** → unique name, region *Germany West Central* (or West Europe), Authentication **SQL authentication** → admin login + strong password (write them down)
+   - Server: **Create new** → unique name, a region your subscription allows (e.g. *Sweden Central*), Authentication **SQL authentication** → admin login + strong password (write them down)
    - **Behavior when free limit reached: Auto-pause the database until next month** (prevents any charge)
 5. Networking: **Public endpoint**, *Add current client IP address* = Yes.
 6. Additional settings: **Use existing data → Sample** (this creates the AdventureWorksLT schema `SalesLT`).
@@ -50,7 +56,7 @@ Plan ~2–3 evenings for the first full run.
 2. Note the workspace URL from the browser bar, e.g. `https://dbc-1234abcd-5678.cloud.databricks.com` → this is `DATABRICKS_HOST`.
 3. Top-right avatar → **Settings → Developer → Access tokens → Generate new token** (lifetime e.g. 90 days) → this is `DATABRICKS_TOKEN`.
 4. **Workspace → Create → Git folder** → paste your GitHub repo URL → Create.
-5. Open `databricks/notebooks/01_setup` → **Run all** (serverless compute is selected automatically).
+5. Open `02-sqlserver-to-databricks/databricks/notebooks/01_setup` → **Run all** (serverless compute is selected automatically).
 
 > This project does **not** need outbound internet from Databricks: the Codespace *pushes* the data into a Unity Catalog Volume.
 
@@ -95,7 +101,7 @@ Run the Databricks pipeline – **either**
   databricks bundle deploy
   databricks bundle run aw_migration_pipeline
   ```
-- **or Jobs UI:** Jobs & Pipelines → Create job → add tasks 02 → 07 from the Git folder (each depending on the previous), job parameters `catalog=workspace`, `run_id=latest` → Run now.
+- **or Jobs UI:** Jobs & Pipelines → Create job → add tasks 02 → 07 from `02-sqlserver-to-databricks/databricks/notebooks` in the Git folder (each depending on the previous), job parameters `catalog=workspace`, `run_id=latest` → Run now.
 
 ✅ Task `reconciliation` must be green. Look at `mig_audit.recon_results`.
 
@@ -127,7 +133,7 @@ Reconciliation should still pass – including `dim_customer[versions]`.
    - Server hostname: your workspace host **without** `https://`
    - HTTP path: Databricks → SQL Warehouses → *Serverless Starter Warehouse* → Connection details
    - Catalog `workspace`, development credentials: token from step 3, schema `mig_dbt`
-3. Repository: connect GitHub → your repo. **Project subdirectory: `dbt`**.
+3. Repository: connect GitHub → your repo. **Project subdirectory: `02-sqlserver-to-databricks/dbt`**.
 4. Open **Studio IDE** and run in the command bar:
    ```
    dbt snapshot

@@ -1,7 +1,9 @@
-# Same CI in Azure DevOps (Pipelines -> New pipeline -> GitHub -> existing YAML)
+# Azure DevOps: Pipelines -> New pipeline -> GitHub -> Existing YAML -> /02-sqlserver-to-databricks/azure-pipelines.yml
 trigger:
   branches:
     include: [main]
+  paths:
+    include: ["02-sqlserver-to-databricks/*"]
 
 pool:
   vmImage: ubuntu-latest
@@ -21,21 +23,24 @@ steps:
       jdkSourceOption: PreInstalled
 
   - script: pip install -r requirements-dev.txt
+    workingDirectory: 02-sqlserver-to-databricks
     displayName: Install
 
   - script: ruff check .
+    workingDirectory: 02-sqlserver-to-databricks
     displayName: Lint
 
   - script: pytest -v --junitxml=test-results.xml
+    workingDirectory: 02-sqlserver-to-databricks
     displayName: Tests
 
   - task: PublishTestResults@2
     condition: always()
     inputs:
-      testResultsFiles: test-results.xml
+      testResultsFiles: 02-sqlserver-to-databricks/test-results.xml
 
   - script: dbt parse
-    workingDirectory: dbt
+    workingDirectory: 02-sqlserver-to-databricks/dbt
     env:
       DBT_PROFILES_DIR: ci
     displayName: dbt parse

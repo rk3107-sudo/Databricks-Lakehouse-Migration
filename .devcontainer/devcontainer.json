@@ -1,0 +1,47 @@
+{
+  "name": "data-engineering-portfolio",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.11-bookworm",
+  "hostRequirements": {
+    "cpus": 2
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "17"
+    },
+    "ghcr.io/devcontainers/features/azure-cli:1": {}
+  },
+  "postCreateCommand": "pip install -r 02-sqlserver-to-databricks/requirements-dev.txt && curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sudo sh",
+  "containerEnv": {
+    "TZ": "UTC"
+  },
+  "secrets": {
+    "AZSQL_SERVER": {
+      "description": "Azure SQL server, e.g. myserver.database.windows.net"
+    },
+    "AZSQL_DATABASE": {
+      "description": "Azure SQL database name"
+    },
+    "AZSQL_USER": {
+      "description": "SQL admin login"
+    },
+    "AZSQL_PASSWORD": {
+      "description": "SQL admin password"
+    },
+    "DATABRICKS_HOST": {
+      "description": "Databricks workspace URL, e.g. https://dbc-xxxx.cloud.databricks.com"
+    },
+    "DATABRICKS_TOKEN": {
+      "description": "Databricks personal access token"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "databricks.databricks",
+        "ms-mssql.mssql"
+      ]
+    }
+  }
+}

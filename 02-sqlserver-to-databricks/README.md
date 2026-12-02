@@ -1,6 +1,6 @@
 # SQL Server → Databricks Lakehouse Migration (with dbt + automated reconciliation)
 
-![CI](../../actions/workflows/ci.yml/badge.svg)
+![CI](../../../actions/workflows/project2-ci.yml/badge.svg)
 
 A realistic **legacy data-warehouse migration**: a stored-procedure DWH on **Azure SQL Database**
 is migrated to a **Databricks lakehouse** (PySpark, Delta Lake, Unity Catalog) and, in parallel, to **dbt** –
@@ -78,7 +78,7 @@ databricks/notebooks/       00_config … 07_reconciliation (serverless, Python)
 databricks.yml              Databricks Asset Bundle → serverless job
 dbt/                        dbt-databricks project: staging, snapshot, marts, data tests
 tests/                      pytest (local Spark) + Delta MERGE integration test
-.github/workflows/ci.yml    ruff · pytest (incl. Delta) · dbt parse · optional bundle deploy
+../.github/workflows/project2-ci.yml  ruff · pytest (incl. Delta) · dbt parse · optional bundle deploy
 azure-pipelines.yml         same CI for Azure DevOps
 ```
 
