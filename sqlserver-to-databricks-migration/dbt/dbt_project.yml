@@ -1,0 +1,21 @@
+name: aw_migration
+version: "1.0.0"
+config-version: 2
+profile: aw_migration
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+vars:
+  catalog: workspace
+
+models:
+  aw_migration:
+    staging:
+      +materialized: view
+      +schema: mig_dbt_staging
+    marts:
+      +materialized: table
+      +schema: mig_dbt_marts

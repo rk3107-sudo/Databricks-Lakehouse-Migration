@@ -1,0 +1,41 @@
+# Same CI in Azure DevOps (Pipelines -> New pipeline -> GitHub -> existing YAML)
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  RUN_DELTA_TESTS: "1"
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "3.11"
+
+  - task: JavaToolInstaller@0
+    inputs:
+      versionSpec: "17"
+      jdkArchitectureOption: x64
+      jdkSourceOption: PreInstalled
+
+  - script: pip install -r requirements-dev.txt
+    displayName: Install
+
+  - script: ruff check .
+    displayName: Lint
+
+  - script: pytest -v --junitxml=test-results.xml
+    displayName: Tests
+
+  - task: PublishTestResults@2
+    condition: always()
+    inputs:
+      testResultsFiles: test-results.xml
+
+  - script: dbt parse
+    workingDirectory: dbt
+    env:
+      DBT_PROFILES_DIR: ci
+    displayName: dbt parse

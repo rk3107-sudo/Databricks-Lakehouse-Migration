@@ -1,0 +1,18 @@
+[project]
+name = "migration-toolkit"
+version = "0.1.0"
+description = "SQL Server stored procedures -> Databricks (PySpark/Delta) + dbt migration toolkit"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "scripts"]
+markers = ["delta: needs Delta Lake jars (RUN_DELTA_TESTS=1)"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+extend-exclude = ["databricks/notebooks"]   # Databricks notebook globals (spark, dbutils, display)
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

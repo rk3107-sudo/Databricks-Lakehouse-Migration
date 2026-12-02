@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: SCD2 customer dimension (migrated from dw.usp_Load_DimCustomer)
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests: [not_null]
+      - name: effective_from
+        data_tests: [not_null]
+
+  - name: dim_product
+    description: SCD1 product dimension (migrated from dw.usp_Load_DimProduct)
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: parent_category_name
+        data_tests: [not_null]
+
+  - name: fct_sales_line
+    description: Order-line fact, incremental merge (migrated from dw.usp_Load_FactSalesLine)
+    columns:
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: order_qty
+        data_tests: [not_null]
+
+  - name: agg_sales_monthly
+    description: Monthly revenue by parent category and country (migrated from dw.usp_Build_AggSalesMonthly)

@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: silver
+    description: Typed, de-duplicated source tables produced by notebook 03_silver
+    database: "{{ var('catalog') }}"
+    schema: mig_silver
+    tables:
+      - name: customer
+      - name: customer_address
+      - name: address
+      - name: product
+      - name: product_category
+      - name: sales_order_header
+      - name: sales_order_detail
+
+  - name: legacy
+    description: Output of the legacy SQL Server stored procedures (landed by notebook 02)
+    database: "{{ var('catalog') }}"
+    schema: mig_legacy
+    tables:
+      - name: agg_sales_monthly
+      - name: fact_sales_line

@@ -1,0 +1,9 @@
+# dbt's built-in SCD2: replaces ~60 lines of T-SQL (UPDATE + INSERT + hash logic)
+snapshots:
+  - name: snap_customer
+    relation: ref('stg_customer')
+    config:
+      schema: mig_dbt_snapshots
+      unique_key: customer_id
+      strategy: check
+      check_cols: [full_name, company_name, email_address, sales_person, city, country_region]

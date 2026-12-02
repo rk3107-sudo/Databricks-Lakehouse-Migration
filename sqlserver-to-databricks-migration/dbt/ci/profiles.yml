@@ -1,0 +1,13 @@
+# Used only by CI for `dbt parse` (no connection is opened).
+# In the dbt platform the connection is configured in the UI instead.
+aw_migration:
+  target: ci
+  outputs:
+    ci:
+      type: databricks
+      catalog: workspace
+      schema: mig_dbt
+      host: "{{ env_var('DBT_DATABRICKS_HOST', 'example.cloud.databricks.com') }}"
+      http_path: "{{ env_var('DBT_DATABRICKS_HTTP_PATH', '/sql/1.0/warehouses/dummy') }}"
+      token: "{{ env_var('DBT_DATABRICKS_TOKEN', 'dummy') }}"
+      threads: 1
