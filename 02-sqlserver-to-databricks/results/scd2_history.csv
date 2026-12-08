@@ -1,0 +1,11 @@
+customer_id,company_name,effective_from,effective_to,is_current
+11,Sharp Bikes,1900-01-01T00:00:00.000Z,2026-12-03T11:54:25.614Z,false
+11,Sharp Bikes GmbH,2026-12-03T11:54:25.614Z,9999-12-31T00:00:00.000Z,true
+22,Travel Systems,1900-01-01T00:00:00.000Z,2026-12-03T11:54:25.614Z,false
+22,Travel Systems GmbH,2026-12-03T11:54:25.614Z,9999-12-31T00:00:00.000Z,true
+55,Kickstands and Accessories Company,1900-01-01T00:00:00.000Z,2026-12-03T11:54:25.614Z,false
+55,Kickstands and Accessories Company GmbH,2026-12-03T11:54:25.614Z,9999-12-31T00:00:00.000Z,true
+66,Neighborhood Store,1900-01-01T00:00:00.000Z,2026-12-03T11:54:25.614Z,false
+66,Neighborhood Store GmbH,2026-12-03T11:54:25.614Z,9999-12-31T00:00:00.000Z,true
+77,Mechanical Products Ltd.,1900-01-01T00:00:00.000Z,2026-12-03T11:54:25.614Z,false
+77,Mechanical Products Ltd. GmbH,2026-12-03T11:54:25.614Z,9999-12-31T00:00:00.000Z,true
