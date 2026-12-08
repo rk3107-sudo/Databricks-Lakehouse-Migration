@@ -94,7 +94,60 @@ python scripts/legacy_cli.py simulate && python scripts/legacy_cli.py run # day 
 python scripts/extract_and_upload.py && databricks bundle run aw_migration_pipeline
 ```
 
-## Tech
+## Results
+
+Two load cycles were run end to end: an **initial load** and a **change cycle** with simulated
+source changes (customer attribute updates, price changes, a new order and a corrected order line).
+
+| Metric | Legacy (SQL Server) | Migrated (Databricks) |
+|---|---|---|
+| Reconciliation checks | – | **21 / 21 passed** |
+| Customers (current) | 847 | 847 |
+| Customer versions (SCD2) | 852 | 852 |
+| Products | 295 | 295 |
+| Fact sales lines | 544 | 544 |
+| Total revenue | 713,739.38 | 713,739.38 |
+| Pipeline runtime | – | 6 serverless tasks, ~4.5 min |
+
+### Databricks job – 6 serverless tasks, all succeeded
+![Job graph](results/04_databricks_job_graph_6_tasks.png)
+
+### Reconciliation – legacy vs. migrated, all checks passed
+![Reconciliation](results/06_reconciliation_all_checks_passed.png)
+
+### SCD Type 2 – old version closed, new version current
+![SCD2 history](results/07_scd2_customer_history.png)
+
+### Pipeline audit log
+![Audit log](results/08_pipeline_audit_job_log.png)
+
+<details>
+<summary>More screenshots (legacy system, CLI deployment)</summary>
+
+**Legacy nightly batch – T-SQL stored procedures** (SCD2 expiry, SCD1 update, incremental fact load)
+![Legacy run](results/01_legacy_simulate_and_nightly_run.png)
+
+**Legacy warehouse status**
+![Legacy status](results/02_legacy_dwh_status.png)
+
+**Job run details**
+![Job run details](results/03_databricks_job_run_details.png)
+
+**Deployment & run via Databricks Asset Bundles**
+![Bundle run](results/05_bundle_run_terminated_success.png)
+</details>
+
+**Raw outputs:** [reconciliation_results.csv](results/reconciliation_results.csv) ·
+[scd2_customer_history.csv](results/scd2_customer_history.csv) ·
+[pipeline_job_log.csv](results/pipeline_job_log.csv)
+
+
+## Status & next steps
+- [x] Legacy stored-procedure DWH on Azure SQL
+- [x] Medallion pipeline on Databricks (bronze → silver → gold), SCD1/SCD2, incremental fact load
+- [x] Automated reconciliation – 21/21 checks passed across two load cycles
+- [x] Deployment with Databricks Asset Bundles
+- [ ] dbt implementation (snapshots, incremental models, legacy comparison test)
 
 Azure SQL Database · T-SQL · Python · PySpark · Delta Lake · Unity Catalog (Volumes) · Databricks Jobs & Asset Bundles ·
 dbt (snapshots, incremental, tests) · pytest · ruff · GitHub Actions · Azure DevOps Pipelines · GitHub Codespaces
